@@ -113,6 +113,19 @@ def _build_pick_of_week(forecast, trading_days, first, last):
     return row, cand_rows, pick
 
 
+# Columns that are NOT NULL with a database default. PostgREST sends NULL (not the default)
+# for a key that is missing from some rows of a bulk insert, so every row in the batch must
+# carry the same keys or the not-null constraint rejects the whole insert.
+_BULK_DEFAULTS = {"pick_of_week": False}
+
+
+def uniform_rows(rows: list) -> list:
+    keys = set()
+    for r in rows:
+        keys |= set(r)
+    return [{k: r.get(k, _BULK_DEFAULTS.get(k)) for k in keys} for r in rows]
+
+
 def create_weekly_picks(today: date = None) -> list:
     dry_run = os.environ.get("DRY_RUN") == "1"
     today = today or datetime.now(timezone.utc).date()
@@ -180,7 +193,7 @@ def create_weekly_picks(today: date = None) -> list:
                   f"[{c['chart_basis']}] {tag}")
         return rows
 
-    all_rows = ([pick_row] if pick_row else []) + rows
+    all_rows = uniform_rows(([pick_row] if pick_row else []) + rows)
     if all_rows:
         db.insert("weekly_picks", all_rows)
     if cand_rows:

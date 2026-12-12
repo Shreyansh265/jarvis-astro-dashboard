@@ -130,3 +130,14 @@ def test_score_candidate_matches_pick_rules():
     assert wb.score_candidate(cand, bars[:1]) is None          # week_end bar missing -> pending
     flat = [{"date": "2026-11-02", "open": 100, "close": 100.1}, {"date": "2026-11-06", "open": 100, "close": 100.1}]
     assert wb.score_candidate(cand, flat)["was_correct"] is None  # inside the flat band
+
+
+def test_bulk_insert_rows_share_keys_and_default_not_null_flag():
+    import weekly_picks as wp
+    pick = {"ticker": "AAPL", "pick_of_week": True, "factors": {"a": 1}, "trader_desk": None}
+    radar = {"ticker": "CAT"}
+    rows = wp.uniform_rows([pick, radar])
+    assert set(rows[0]) == set(rows[1])
+    assert rows[1]["pick_of_week"] is False          # not NULL: the column is NOT NULL
+    assert rows[1]["factors"] is None and rows[0]["pick_of_week"] is True
+    assert wp.uniform_rows([]) == []
