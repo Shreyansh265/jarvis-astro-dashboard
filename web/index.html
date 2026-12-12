@@ -84,6 +84,7 @@
 
       <!-- ============ OVERVIEW ============ -->
       <section class="tab-pane active" id="tab-overview">
+        <div data-validation-strip="compact"></div>
         <div class="panel pick-hero" id="pick-hero-panel">
           <div id="pick-hero"><p class="empty-note">Loading the Pick of the Week…</p></div>
         </div>
@@ -162,7 +163,7 @@
           <div id="pick-hero-signals"><p class="empty-note">Loading the Pick of the Week…</p></div>
         </div>
         <div class="panel">
-          <h2>Also on the Radar</h2>
+          <h2>Also on the Radar (experimental)</h2>
           <div class="empty-note movers-note">Sector lead stocks whose sky also cleared the weekly bar. Each is frozen on Sunday and scored after Friday's close alongside the pick, but only the Pick of the Week is Graha's one call.</div>
           <div id="radar-list"></div>
         </div>
@@ -334,6 +335,7 @@
         <div class="panel">
           <div class="panel-head-row"><h2>Pick of the Week — Scored</h2><span class="fresh-badge" id="bt-fresh"></span></div>
           <div class="empty-note movers-note">Each week's single pick is frozen on the weekend and scored after Friday's close, Monday's open to Friday's close. A hit counts only if the stock moved at least 0.3% — smaller moves are "no call". Every result is shown next to a coin flip, the market, the sector fund, a random stock from the same sector and the candidates it beat, because a pick that can't beat those means nothing.</div>
+          <div data-validation-strip="full"></div>
           <div id="bt-pow-record"></div>
           <div class="bt-pills" id="bt-week-pills"></div>
           <div id="bt-pow"></div>

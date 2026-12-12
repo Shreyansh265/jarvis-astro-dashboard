@@ -60,6 +60,38 @@ function evidenceHtml() {
     ${mix}. Survivorship caveat: only stocks that still exist today.</div>`;
 }
 
+// Mirror of engine/evidence_gate.py: a pick is only "reliable" if Graha's own long-history replay
+// beats a no-skill caller with the same up/down mix AND the best always-one-way strategy.
+const EVIDENCE_MIN_SCORED = 200;
+function assessEvidence(ev) {
+  if (!ev || !ev.methods) return { validated: false, reason: "The 10-year replay of Graha's rules hasn't been run, so nothing backs these calls." };
+  const pick = ev.methods.pick_of_week_replay || {}, base = ev.baselines || {};
+  const scored = pick.scored || 0;
+  if (scored < EVIDENCE_MIN_SCORED || !pick.ci95 || pick.ci95[0] === null || base.always_up === undefined)
+    return { validated: false, reason: `Only ${scored} scored weeks in the replay; at least ${EVIDENCE_MIN_SCORED} are needed.` };
+  const acc = pick.accuracy, low = pick.ci95[0], bull = pick.bullish_share || 0;
+  const expected = bull * base.always_up + (1 - bull) * base.always_down;
+  const best = Math.max(base.always_up, base.always_down);
+  const pc = v => (v * 100).toFixed(1) + "%";
+  if (low <= Math.max(0.5, expected))
+    return { validated: false, acc, expected, best, scored, reason: `Across ${ev.weeks} past weeks the weekly pick was right ${pc(acc)} of the time (95% range from ${pc(low)}). A caller with no skill and the same up/down mix would score about ${pc(expected)}, and simply saying "up" every week would have scored ${pc(base.always_up)}. No measurable edge.` };
+  if (acc <= best)
+    return { validated: false, acc, expected, best, scored, reason: `The pick was right ${pc(acc)}, but always saying the better of up/down scores ${pc(best)}.` };
+  return { validated: true, acc, expected, best, scored, reason: `In the replay the pick was right ${pc(acc)} (95% range from ${pc(low)}), above the ${pc(expected)} no-skill level and the ${pc(best)} always-one-way level.` };
+}
+
+function evidenceStatus() { return assessEvidence(dataCache.analogCache && dataCache.analogCache[EVIDENCE_KEY]); }
+
+function validationBanner(compact = false) {
+  const v = evidenceStatus();
+  if (v.validated) return `<div class="validation-banner ok"><strong>Passed the reliability test.</strong> ${escapeHtml(v.reason)} Past results don't guarantee future ones; this is not advice.</div>`;
+  return `<div class="validation-banner fail"><strong>Not reliable — don't trade on these calls.</strong> ${escapeHtml(v.reason)}${compact ? "" : " Graha will only present a pick as reliable if its own history shows it beating chance; until then every call here is an experiment that is scored in public."}</div>`;
+}
+
+function renderValidationStrips() {
+  document.querySelectorAll("[data-validation-strip]").forEach(el => { el.innerHTML = validationBanner(el.dataset.validationStrip === "compact"); });
+}
+
 function whyButton(ticker, sector, label = "why ▸") {
   return `<button type="button" class="why-btn" data-why="${escapeHtml(ticker)}" data-why-sector="${escapeHtml(sector || "")}" aria-haspopup="dialog">${label}</button>`;
 }
@@ -231,7 +263,7 @@ async function renderPick(containerId, opts = {}) {
   const result = complete
     ? `<div class="bt-verdict ${pick.was_correct === null ? "flat" : (pick.was_correct ? "right" : "wrong")}">${pick.was_correct === null ? "— Flat week (no call)" : (pick.was_correct ? "✔ Right" : "✘ Wrong")}: ${escapeHtml(pick.ticker)} ${Number(pick.stock_return_pct) >= 0 ? "rose" : "fell"} ${Math.abs(Number(pick.stock_return_pct)).toFixed(2)}% over the week</div>` : "";
 
-  el.innerHTML = `
+  const cardHtml = `
     <div class="pick-hero-card ${up ? "up" : "down"}">
       <div class="pick-kicker">PICK OF THE WEEK · ${escapeHtml(_weekRange(pick))}${stale ? ` <span class="stale-tag">last frozen pick — the next one is frozen on Sunday</span>` : ""}</div>
       <div class="pick-main">
@@ -255,6 +287,10 @@ async function renderPick(containerId, opts = {}) {
         <button type="button" class="ghost" data-goto-tab="backtest">See the scored history →</button></div>
       <div class="pick-fine">An astrological lean, not a forecast of price. Astrology has no demonstrated predictive power over markets; Graha shows its own scored record so you can judge for yourself.</div>
     </div>`;
+  const verdict = evidenceStatus();
+  const banner = opts.noBanner ? "" : validationBanner(true);
+  el.innerHTML = verdict.validated ? banner + cardHtml
+    : `${banner}<details class="study-pick"><summary>Show this week's experimental pick anyway (${escapeHtml(pick.ticker)}, ${up ? "up" : "down"}) — not validated</summary>${cardHtml}</details>`;
 
   // Chart bars load lazily so the 60-bar history isn't part of every page load.
   const tech = await loadTechnicals(pick.ticker);
@@ -276,7 +312,8 @@ async function renderPick(containerId, opts = {}) {
 }
 
 function renderPickViews() {
-  renderPick("pick-hero");
+  renderValidationStrips();
+  renderPick("pick-hero", { noBanner: true });
   renderPick("pick-hero-signals");
   renderRadar();
 }

@@ -22,6 +22,7 @@ import os
 import pick_of_week as pow_
 import stock_outlook as so
 import trader_desk
+import evidence_gate
 from rulerships import SECTOR_STOCK_UNIVERSE
 
 MAX_PICKS = 5
@@ -103,6 +104,8 @@ def _build_pick_of_week(forecast, trading_days, first, last):
         "trader_desk": trader_desk.safe_desk(pick["ticker"], pick["direction"]),   # None if fetch fails; never blocks the pick
         "record_snapshot": pow_.record_snapshot(history), "rules_version": pow_.cc.RULES_VERSION,
     }
+    # Frozen with the pick: does Graha's own 10-year replay support presenting this as reliable?
+    row["factors"]["validation"] = evidence_gate.load_assessment(db)
     cand_rows = [_candidate_row(c, first, last, is_pick=c["rank"] == 1) for c in cands[:pow_.TOP_N]]
     control = pow_.random_control(pick, SECTOR_STOCK_UNIVERSE, charts, signed, trading_days, first.isoformat())
     if control and control["ticker"] not in {c["ticker"] for c in cands[:pow_.TOP_N]}:
@@ -142,6 +145,8 @@ def create_weekly_picks(today: date = None) -> list:
             print(f"weekly_picks: PICK OF THE WEEK -> {pick_row['ticker']} {pick_row['direction']} "
                   f"(composite {pick['composite']}, {pick['chart_basis']} chart)")
             print("  " + pick_row["reasoning"])
+            v = pick_row["factors"]["validation"]
+            print(f"  evidence gate: {'VALIDATED' if v['validated'] else 'NOT VALIDATED -- study pick only'}: {v['reason']}")
         else:
             print("weekly_picks: no stock clears the bar this week -- no Pick of the Week (not padded).")
 

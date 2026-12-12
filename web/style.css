@@ -678,3 +678,13 @@ tr.row-pick td { background: var(--accent-dim); }
 
 /* grid items default to min-width:auto, so one wide child (a table, the candle chart) would stretch the whole column past the viewport */
 .tab-content, .main-layout > * { min-width: 0; }
+
+/* reliability verdict */
+.validation-banner { font-size: 13px; line-height: 1.55; padding: 10px 14px; border-radius: var(--radius-sm); border: 1px solid; margin-bottom: 10px; }
+.validation-banner.fail { color: var(--ink); background: rgba(var(--bear-rgb), 0.09); border-color: rgba(var(--bear-rgb), 0.55); }
+.validation-banner.fail strong { color: var(--bearish); }
+.validation-banner.ok { color: var(--ink); background: rgba(var(--bull-rgb), 0.09); border-color: rgba(var(--bull-rgb), 0.55); }
+.validation-banner.ok strong { color: var(--bullish); }
+.study-pick { margin-top: 4px; }
+.study-pick > summary { cursor: pointer; color: var(--link); font-weight: 600; font-size: 13px; padding: 6px 2px; }
+.study-pick[open] > summary { margin-bottom: 8px; }

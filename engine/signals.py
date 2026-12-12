@@ -20,6 +20,12 @@ def _planet_base_tone(planet: str, pos: dict) -> tuple:
     """Returns (tone, strength, reason) for a single planet's own condition."""
     sign = pos[planet]["sign"]
     retro = pos[planet]["is_retrograde"]
+    if planet in ("Rahu", "Ketu"):
+        # The lunar nodes are retrograde by definition (the mean node always moves
+        # backwards), so "node is retrograde" is a permanent fact, not an event. It used
+        # to fire a constant "volatile" signal every single day (105 bearish calls were
+        # led by "Ketu is retrograde"); nodes still contribute through aspects.
+        return ("neutral", 0.3, f"{planet} is in {sign}, no strong classical signal")
     if planet in EXALTATION and sign == EXALTATION[planet]:
         return ("bullish", 0.9, f"{planet} is exalted in {sign} (classically its strongest placement)")
     if planet in DEBILITATION and sign == DEBILITATION[planet]:
