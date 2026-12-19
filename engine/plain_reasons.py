@@ -5,7 +5,8 @@ from the same planet-condition logic signals.py scores with (never by
 regexing signals.py's reason strings), so the phrasing can't drift from
 what actually moved the score.
 """
-from rulerships import EXALTATION, DEBILITATION, PLANET_SECTOR_RULES
+from rulerships import PLANET_SECTOR_RULES
+import dignity as dg
 
 PLANET_THEME = {
     "Sun": "big-picture confidence",
@@ -41,30 +42,30 @@ NODES = ("Rahu", "Ketu")
 
 
 def planet_condition(planet: str, pos: dict) -> str:
-    """exalted | debilitated | retrograde | neutral -- mirrors
-    signals._planet_base_tone's precedence exactly."""
-    sign = pos[planet]["sign"]
-    if planet in EXALTATION and sign == EXALTATION[planet]:
-        return "exalted"
-    if planet in DEBILITATION and sign == DEBILITATION[planet]:
-        return "debilitated"
-    if pos[planet]["is_retrograde"]:
-        return "retrograde"
-    return "neutral"
+    """exalted | own | friend | enemy | debilitated | combust | retrograde | neutral --
+    the same dignity logic signals.py scores with (dignity.py is the one source)."""
+    return dg.condition(planet, pos)
 
 
 def planet_phrase(planet: str, pos: dict) -> str:
     cond = planet_condition(planet, pos)
     theme = PLANET_THEME.get(planet, "its themes")
+    sign = pos[planet]["sign"]
     if cond == "exalted":
-        return f"{planet} is at its strongest ({theme}): a tailwind"
+        return f"{planet} is at its strongest in {sign} ({theme}): a tailwind"
+    if cond == "own":
+        return f"{planet} is in its own sign {sign} ({theme}): steady support"
+    if cond == "friend":
+        return f"{planet} is in a friendly sign, {sign} ({theme}): mild support"
+    if cond == "enemy":
+        return f"{planet} is in an unfriendly sign, {sign} ({theme}): mild strain"
     if cond == "debilitated":
-        return f"{planet} is at its weakest ({theme}): a headwind"
-    if cond == "retrograde" and planet in NODES:
-        return f"{planet}'s steady background pull ({theme}): a small risk of sudden moves"
+        return f"{planet} is at its weakest in {sign} ({theme}): a headwind"
+    if cond == "combust":
+        return f"{planet} is burnt out by the Sun's glare ({theme}): weakened"
     if cond == "retrograde":
         return f"{planet} is moving backwards ({theme}): expect choppy, reversal-prone trading"
-    return f"{planet} is quiet ({theme})"
+    return f"{planet} is in {sign}, a neutral sign ({theme}): no push either way"
 
 
 def aspect_phrase(asp: dict) -> str:
@@ -79,16 +80,20 @@ def aspect_phrase(asp: dict) -> str:
 def _priority(cond: str, planet: str) -> int:
     if cond in ("exalted", "debilitated"):
         return 0
-    if cond == "retrograde" and planet not in NODES:
+    if cond in ("own", "enemy", "combust"):
         return 1
+    if cond == "friend":
+        return 1.2
+    if cond == "retrograde":
+        return 1.4
     return 2
 
 
 def _tone_of(cond: str, planet: str) -> str:
     """up | down | mixed -- which way this single factor pushes its sectors."""
-    if cond == "exalted":
+    if cond in ("exalted", "own", "friend"):
         return "up"
-    if cond == "debilitated":
+    if cond in ("debilitated", "enemy", "combust"):
         return "down"
     return "mixed"
 
@@ -139,13 +144,14 @@ def lead_condition(contributing_planets: list, pos: dict, direction: str = None)
     example actually illustrates the lean being shown; then exalted/
     debilitated beats a real retrograde beats node background.
     Returns (planet, condition, sign, is_retrograde) or None."""
-    aligned = {"bullish": "exalted", "bearish": "debilitated"}.get(direction)
+    aligned = {"bullish": ("exalted", "own", "friend"),
+               "bearish": ("debilitated", "enemy", "combust")}.get(direction, ())
     best = None
     for planet in contributing_planets:
         cond = planet_condition(planet, pos)
         if cond == "neutral":
             continue
-        key = (0 if cond == aligned else 1, _priority(cond, planet))
+        key = (0 if cond in aligned else 1, _priority(cond, planet))
         if best is None or key < best[0]:
             best = (key, planet, cond, pos[planet]["sign"], pos[planet]["is_retrograde"])
     if not best:

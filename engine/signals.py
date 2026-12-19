@@ -1,117 +1,160 @@
 """
-Converts today's planetary positions into per-sector signals:
-direction (bullish/bearish/neutral), a 0-100 "possibility indicator",
-and a plain-language reason -- so nothing is a black box.
+Converts a day's planetary positions into a reading for EVERY sector.
 
-The possibility indicator combines:
-  1. The rule's LEARNED weight (how often this exact rule has been right
-     historically -- starts at a neutral prior, gets adjusted by weekly_review.py)
-  2. How many independent rules agree on the same sector/direction
-  3. Whether the trigger is a strong classical signal (exaltation/debilitation,
-     tight aspect) vs a weak/generic one
+RULES_VERSION "sig-2" (Dec 2026), pre-registered -- these numbers were fixed before any
+sector replay was run and must not be edited to chase a result (a new version gets a new
+name and its own replay):
+
+  * Each sector has 2+ ruling planets (rulerships.PLANET_SECTOR_RULES).
+  * Each ruler is scored -1..+1 from its classical DIGNITY in the sign it is in today
+    (exalted +1, own sign +.7, friend's sign +.35, neutral 0, enemy's sign -.35,
+    debilitated -1), minus .4 if it is combust (too close to the Sun).
+  * Sector score = weighted average of its rulers' scores (weights = the static priors),
+    plus up to +-.2 from tight aspects between the rulers and other planets
+    (trine/sextile-style "bullish" aspects add, square/opposition subtract).
+  * direction: bullish if score >= +DIRECTION_BAR, bearish if <= -DIRECTION_BAR, else
+    neutral ("balanced"). A retrograde ruler does not change the direction; it marks the
+    day "choppy" and trims the alignment by 10%.
+  * possibility_indicator (shown as "signal alignment", never as a probability) =
+    100 * min(1, |score| / ALIGNMENT_FULL_AT), x .9 if choppy.
+
+Learned rule weights from the old rule set (sig-1) are deliberately NOT applied: they
+were adjusted to outcomes of a different rule set, and the replay found no measurable
+edge to learn from. The weights table is untouched, so learning can be switched back on
+once a replay shows a rule is worth learning.
 """
-from collections import defaultdict
-from rulerships import (PLANET_SECTOR_RULES, EXALTATION, DEBILITATION,
-                         RETROGRADE_VOLATILITY_BOOST)
+from datetime import datetime, timezone
+
+from rulerships import PLANET_SECTOR_RULES, SECTOR_TICKERS
 from ephemeris import get_positions, get_aspects
+import dignity as dg
+
+RULES_VERSION = "sig-2"
+DIRECTION_BAR = 0.15
+ALIGNMENT_FULL_AT = 0.8
+ASPECT_BUMP = 0.08
+ASPECT_CAP = 0.2
+MOON_ASPECT_FACTOR = 0.5
+LEARNED_WEIGHTS_ENABLED = False
+
+_DIGNITY_WORDS = {
+    "exalted": "is exalted in {sign} (its strongest placement)",
+    "own": "is in its own sign {sign} (strong and comfortable)",
+    "friend": "is in {sign}, a friendly sign (supported)",
+    "neutral": "is in {sign}, a neutral sign",
+    "enemy": "is in {sign}, an unfriendly sign (strained)",
+    "debilitated": "is debilitated in {sign} (its weakest placement)",
+}
+
+
+def sector_rulers() -> dict:
+    """{sector: [planet, ...]} -- the inverse of PLANET_SECTOR_RULES, in a stable order."""
+    out = {s: [] for s in SECTOR_TICKERS}
+    for planet, rule in PLANET_SECTOR_RULES.items():
+        for sector in rule["sectors"]:
+            if sector in out:
+                out[sector].append(planet)
+    return out
+
+
+def planet_reason(planet: str, state: dict) -> str:
+    text = f"{planet} " + _DIGNITY_WORDS[state["dignity"]].format(sign=state["sign"])
+    if state["combust"]:
+        text += "; too close to the Sun (combust), which weakens it"
+    if state["retrograde"]:
+        text += "; moving backwards (retrograde), so expect choppy trading"
+    return text
 
 
 def _planet_base_tone(planet: str, pos: dict) -> tuple:
-    """Returns (tone, strength, reason) for a single planet's own condition."""
-    sign = pos[planet]["sign"]
-    retro = pos[planet]["is_retrograde"]
-    if planet in ("Rahu", "Ketu"):
-        # The lunar nodes are retrograde by definition (the mean node always moves
-        # backwards), so "node is retrograde" is a permanent fact, not an event. It used
-        # to fire a constant "volatile" signal every single day (105 bearish calls were
-        # led by "Ketu is retrograde"); nodes still contribute through aspects.
-        return ("neutral", 0.3, f"{planet} is in {sign}, no strong classical signal")
-    if planet in EXALTATION and sign == EXALTATION[planet]:
-        return ("bullish", 0.9, f"{planet} is exalted in {sign} (classically its strongest placement)")
-    if planet in DEBILITATION and sign == DEBILITATION[planet]:
-        return ("bearish", 0.9, f"{planet} is debilitated in {sign} (classically its weakest placement)")
-    if retro:
-        return ("volatile", 0.6 + RETROGRADE_VOLATILITY_BOOST,
-                f"{planet} is retrograde in {sign} -- expect instability/reversal risk in its sectors")
-    return ("neutral", 0.3, f"{planet} is in {sign}, no strong classical signal")
+    """(tone, strength, reason) for ONE planet. Kept for backtest.py / horizon_picks.py, which
+    score single-planet rules: tone is bullish/bearish when the planet's dignity score is
+    non-zero, else 'volatile' for a retrograde planet, else 'neutral'."""
+    st = dg.planet_state(planet, pos)
+    reason = planet_reason(planet, st)
+    if st["score"] > 0:
+        return ("bullish", round(0.3 + 0.6 * st["score"], 3), reason)
+    if st["score"] < 0:
+        return ("bearish", round(0.3 + 0.6 * -st["score"], 3), reason)
+    if st["retrograde"]:
+        return ("volatile", 0.6, reason)
+    return ("neutral", 0.3, reason)
 
 
-def generate_signals(date=None, rule_weights: dict = None) -> dict:
-    """
-    rule_weights: optional dict {planet: weight} to override the static priors
-    in rulerships.py -- this is how weekly_review.py's learning feeds back in.
-    Returns {sector: {direction, score, reasons: [...], contributing_planets: [...]}}
-    """
-    from datetime import datetime, timezone
-    date = date or datetime.now(timezone.utc)
-    pos = get_positions(date)
-    aspects = get_aspects(pos)
-
-    sector_scores = defaultdict(lambda: {"bullish": 0.0, "bearish": 0.0, "reasons": [], "planets": []})
-
-    for planet, rule in PLANET_SECTOR_RULES.items():
-        if planet not in pos:
-            continue
-        weight = (rule_weights or {}).get(planet, rule["weight"])
-        tone, strength, reason = _planet_base_tone(planet, pos)
-        contribution = weight * strength
-
-        for sector in rule["sectors"]:
-            if tone == "bullish":
-                sector_scores[sector]["bullish"] += contribution
-                sector_scores[sector]["reasons"].append(reason)
-                sector_scores[sector]["planets"].append(planet)
-            elif tone == "bearish":
-                sector_scores[sector]["bearish"] += contribution
-                sector_scores[sector]["reasons"].append(reason)
-                sector_scores[sector]["planets"].append(planet)
-            elif tone == "volatile":
-                # volatility affects both tails slightly, mostly a caution flag
-                sector_scores[sector]["bullish"] += contribution * 0.3
-                sector_scores[sector]["bearish"] += contribution * 0.3
-                sector_scores[sector]["reasons"].append(reason)
-                sector_scores[sector]["planets"].append(planet)
-
-    # Apply aspects (a tight trine/square between two rulers amplifies or fights the base signal)
-    for asp in aspects:
-        for planet in (asp["planet1"], asp["planet2"]):
-            rule = PLANET_SECTOR_RULES.get(planet)
-            if not rule:
-                continue
-            for sector in rule["sectors"]:
-                if sector not in sector_scores:
-                    continue
-                bump = 0.15
-                if asp["tone"] == "bullish":
-                    sector_scores[sector]["bullish"] += bump
-                    sector_scores[sector]["reasons"].append(
-                        f"{asp['planet1']}-{asp['planet2']} {asp['aspect']} supports this sector")
-                elif asp["tone"] == "bearish":
-                    sector_scores[sector]["bearish"] += bump
-                    sector_scores[sector]["reasons"].append(
-                        f"{asp['planet1']}-{asp['planet2']} {asp['aspect']} pressures this sector")
-
-    # Finalize: direction + 0-100 possibility indicator
+def score_sectors(pos: dict, aspects: list, rule_weights: dict = None) -> dict:
+    """Pure: sky -> {sector: reading}. Every sector in SECTOR_TICKERS gets a reading."""
+    weights_override = rule_weights if LEARNED_WEIGHTS_ENABLED else None
+    states = {p: dg.planet_state(p, pos) for p in PLANET_SECTOR_RULES if p in pos}
     results = {}
-    for sector, s in sector_scores.items():
-        net = s["bullish"] - s["bearish"]
-        total = s["bullish"] + s["bearish"]
-        if total == 0:
+
+    for sector, rulers in sector_rulers().items():
+        rulers = [p for p in rulers if p in states]
+        if not rulers:
             continue
-        confidence = min(100, round((abs(net) / total) * 50 + min(total, 1) * 50))
-        direction = "bullish" if net > 0.05 else ("bearish" if net < -0.05 else "neutral")
+        num = den = 0.0
+        reasons, choppy = [], False
+        for planet in rulers:
+            w = (weights_override or {}).get(planet, PLANET_SECTOR_RULES[planet]["weight"])
+            st = states[planet]
+            num += w * st["score"]
+            den += w
+            choppy = choppy or st["retrograde"]
+            reasons.append(planet_reason(planet, st))
+
+        aspect_adj, seen = 0.0, set()
+        for asp in aspects:
+            if asp["tone"] not in ("bullish", "bearish"):
+                continue
+            if not any(p in rulers for p in (asp["planet1"], asp["planet2"])):
+                continue
+            key = (asp["planet1"], asp["planet2"], asp["aspect"])
+            if key in seen:
+                continue
+            seen.add(key)
+            bump = ASPECT_BUMP * (MOON_ASPECT_FACTOR if "Moon" in (asp["planet1"], asp["planet2"]) else 1.0)
+            if asp["tone"] == "bullish":
+                aspect_adj += bump
+                reasons.append(f"{asp['planet1']}-{asp['planet2']} {asp['aspect']} supports this sector")
+            else:
+                aspect_adj -= bump
+                reasons.append(f"{asp['planet1']}-{asp['planet2']} {asp['aspect']} pressures this sector")
+        aspect_adj = max(-ASPECT_CAP, min(ASPECT_CAP, aspect_adj))
+
+        score = max(-1.0, min(1.0, (num / den if den else 0.0) + aspect_adj))
+        if score >= DIRECTION_BAR:
+            direction = "bullish"
+        elif score <= -DIRECTION_BAR:
+            direction = "bearish"
+        else:
+            direction = "neutral"
+        alignment = 100 * min(1.0, abs(score) / ALIGNMENT_FULL_AT)
+        if choppy:
+            alignment *= 0.9
         results[sector] = {
             "direction": direction,
-            "possibility_indicator": confidence,
-            "bullish_score": round(s["bullish"], 3),
-            "bearish_score": round(s["bearish"], 3),
-            "reasons": list(dict.fromkeys(s["reasons"])),  # dedupe, keep order
-            "contributing_planets": list(dict.fromkeys(s["planets"])),
+            "possibility_indicator": round(alignment),
+            "score": round(score, 3),
+            "bullish_score": round(max(score, 0.0), 3),
+            "bearish_score": round(max(-score, 0.0), 3),
+            "reasons": list(dict.fromkeys(reasons)),
+            "contributing_planets": rulers,
+            "choppy": choppy,
+            "rules_version": RULES_VERSION,
         }
-    return {"date": date.isoformat(), "positions": pos, "aspects": aspects, "sectors": results}
+    return results
+
+
+def generate_signals(date=None, rule_weights: dict = None, zodiac: str = None) -> dict:
+    """Returns {"date", "positions", "aspects", "sectors": {sector: reading}}."""
+    date = date or datetime.now(timezone.utc)
+    pos = get_positions(date, zodiac=zodiac)
+    aspects = get_aspects(pos)
+    return {"date": date.isoformat(), "positions": pos, "aspects": aspects,
+            "sectors": score_sectors(pos, aspects, rule_weights)}
 
 
 if __name__ == "__main__":
     import json
     out = generate_signals()
-    print(json.dumps({k: v for k, v in out["sectors"].items()}, indent=2))
+    print(json.dumps({k: {x: v[x] for x in ("direction", "possibility_indicator", "score")}
+                      for k, v in out["sectors"].items()}, indent=2))

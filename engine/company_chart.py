@@ -61,7 +61,7 @@ def natal_moment_utc(first_trade: date) -> datetime:
 
 
 def natal_positions(first_trade: date) -> dict:
-    pos = ephemeris.get_positions(natal_moment_utc(first_trade))
+    pos = ephemeris.get_positions(natal_moment_utc(first_trade), zodiac="tropical")
     return {k: v for k, v in pos.items() if k in NATAL_POINTS}
 
 
@@ -72,7 +72,7 @@ def _separation(a: float, b: float) -> float:
 
 def transit_aspects(natal: dict, on_date: date) -> list:
     """Transiting planets (positions at noon UTC) aspecting natal points."""
-    trans = ephemeris.get_positions(datetime(on_date.year, on_date.month, on_date.day, 12, 0))
+    trans = ephemeris.get_positions(datetime(on_date.year, on_date.month, on_date.day, 12, 0), zodiac="tropical")
     out = []
     for tp, (tw, nature) in TRANSITERS.items():
         for np_, nw in NATAL_POINTS.items():

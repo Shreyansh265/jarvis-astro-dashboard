@@ -6,10 +6,10 @@ network or DB), so a forecast is just that function run for each future day
 at 12:00 UTC (about the US open) with the current learned rule_weights.
 
 Honesty notes baked into the data:
-  * ALL 15 sectors get a row every day. A sector generate_signals() doesn't
-    return (no exalted/debilitated/retrograde ruler) is stored has_signal=
-    false -- "no astrological signal", never a fake flat forecast. Silver has
-    no planetary rule at all and is always has_signal=false.
+  * ALL 15 sectors get a row every day, and since sig-2 every sector has 2+
+    ruling planets, so every sector is read every day (direction may be
+    "balanced" when its rulers cancel out). A sector the scorer somehow
+    doesn't return is stored has_signal=false, never a fake flat forecast.
   * Most sector conditions last weeks; only the Moon and aspects change day
     to day, so many days will look identical. sky_events() captures what
     actually changes so the UI can lead with that instead of five copies.

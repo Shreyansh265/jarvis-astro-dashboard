@@ -49,15 +49,19 @@ SIGNS = ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra",
 # starting prior (0-1); weekly_review.py updates these based on real outcomes.
 PLANET_SECTOR_RULES = {
     "Sun":     {"sectors": ["Energy", "US_Broad", "Gold"], "weight": 0.5},
-    "Moon":    {"sectors": ["Consumer_Staples", "Real_Estate"], "weight": 0.5},
+    "Moon":    {"sectors": ["Consumer_Staples", "Real_Estate", "Utilities", "Silver"], "weight": 0.5},
     "Mercury": {"sectors": ["Technology", "Communication_Media", "Financials"], "weight": 0.5},
-    "Venus":   {"sectors": ["Consumer_Discretionary", "Real_Estate"], "weight": 0.5},
+    "Venus":   {"sectors": ["Consumer_Discretionary", "Real_Estate", "Silver", "Financials"], "weight": 0.5},
     "Mars":    {"sectors": ["Materials_Mining", "Energy", "Industrials"], "weight": 0.5},
-    "Jupiter": {"sectors": ["Financials", "Healthcare", "US_Broad"], "weight": 0.5},
-    "Saturn":  {"sectors": ["Utilities", "Materials_Mining", "Industrials"], "weight": 0.5},
-    "Rahu":    {"sectors": ["Technology", "Canada_Broad"], "weight": 0.4},
+    "Jupiter": {"sectors": ["Financials", "Healthcare", "US_Broad", "Consumer_Discretionary",
+                            "Gold", "Canada_Broad"], "weight": 0.5},
+    "Saturn":  {"sectors": ["Utilities", "Materials_Mining", "Industrials", "Consumer_Staples",
+                            "Real_Estate", "Canada_Broad"], "weight": 0.5},
+    "Rahu":    {"sectors": ["Technology", "Canada_Broad", "Communication_Media"], "weight": 0.4},
     "Ketu":    {"sectors": ["Healthcare", "Gold"], "weight": 0.4},
 }
+# Every one of the 15 sectors has at least two ruling planets (so no sector is ever
+# "unread"); these are classical conventions (Jyotish karakas), not measured facts.
 
 # Individual stock picks within each sector, for the Astro Stocks tab and
 # the market-watch gainers/losers scan. Curated, liquid, well-known names --

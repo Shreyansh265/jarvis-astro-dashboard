@@ -22,7 +22,10 @@ except Exception:
     swe.julday = lambda y, m, d, h: datetime(y, m, d).toordinal() + h / 24.0
     _SPEEDS = {0: 0.98, 1: 13.2, 2: 1.2, 3: 1.1, 4: 0.5, 5: 0.08, 6: 0.03, 10: -0.05}
 
-    def _calc_ut(jd, pid):
+    swe.FLG_SWIEPH, swe.FLG_SPEED, swe.FLG_SIDEREAL, swe.SIDM_LAHIRI = 2, 256, 65536, 1
+    swe.set_sid_mode = lambda *a, **k: None
+
+    def _calc_ut(jd, pid, flags=0):
         speed = _SPEEDS[pid]
         if pid == 2 and int(jd // 10) % 2 == 0:
             speed = -0.5  # Mercury retrograde every other 10-day block
