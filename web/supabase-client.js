@@ -11,6 +11,19 @@ const SB = {
     if (!res.ok) throw new Error(`Supabase select ${table} failed: ${res.status}`);
     return res.json();
   },
+  // PostgREST silently caps every response at 1000 rows (a request for limit=5000 still
+  // returns 1000, newest-first, so older rows just vanish). This pages through with
+  // offset until a short page comes back. `query` must not contain limit/offset and
+  // should carry a deterministic order.
+  async selectAll(table, query = "", maxRows = 5000, pageSize = 1000) {
+    const rows = [];
+    for (let offset = 0; offset < maxRows; offset += pageSize) {
+      const page = await SB.select(table, `${query}&limit=${Math.min(pageSize, maxRows - offset)}&offset=${offset}`);
+      rows.push(...page);
+      if (page.length < pageSize) break;
+    }
+    return rows;
+  },
   async insert(table, row) {
     const url = `${window.JARVIS_CONFIG.SUPABASE_URL}/rest/v1/${table}`;
     const res = await fetch(url, {

@@ -56,7 +56,7 @@ function daysAgoISO(days) {
 }
 
 async function loadAll() {
-  const marketSnapshotSince = daysAgoISO(120);
+  const marketSnapshotSince = daysAgoISO(60);
   const [
     latestLog, predictions, portfolio, paperAccount, recentTrades,
     suggestedStocks, marketSnapshot, dailyBriefs, equityHistory,
@@ -75,7 +75,7 @@ async function loadAll() {
     SB.select("suggested_stocks", "order=date_suggested.desc&limit=300"),
     // Widened window (was just the latest day) so Astro Signals/Portfolio
     // can look up a price near an older suggestion/removal date, not just today.
-    SB.select("market_snapshot", `date=gte.${marketSnapshotSince}&order=date.desc&limit=5000`),
+    SB.selectAll("market_snapshot", `date=gte.${marketSnapshotSince}&order=date.desc,ticker.asc`, 5000),
     SB.select("daily_briefs", "order=date.desc&limit=1"),
     SB.select("equity_history", "order=date.asc&limit=90"),
     SB.select("horizon_picks", "order=period_start.desc,rank.asc&limit=60"),
