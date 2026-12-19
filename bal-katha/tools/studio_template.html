@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ramayan episode __NUMBER__ studio</title>
+<meta name="claude:search" content="A production page for one episode of a children's Ramayan cartoon. It holds the full script shot by shot, with copy buttons for image prompts, video prompts and voice lines, plus character sheets, upload text and sources. Illustrated in sunrise marigold, lotus pink and river teal.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Mukta:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff6df,#0d2f36);--ink:light-dark(#153c42,#fdeecb);--card:light-dark(#ffffff,#154249);--soft:light-dark(#ffd9a0,#1f5660);--btn:light-dark(#b8285c,#ffb3c6);--on:light-dark(#ffffff,#3d0a1e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Mukta,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.08;margin:0}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:32px;margin-bottom:16px}h3{font-size:21px}
+p{margin:8px 0;max-width:68ch}
+header{background:#ffb84d;color:#3a1526}
+header svg{display:block;width:100%;height:clamp(230px,36vw,400px)}
+.in{max-width:1240px;margin:auto;padding:28px max(4vw,16px)}
+nav{position:sticky;top:0;z-index:2;background:#0f5c66}
+nav div{display:flex;gap:6px;overflow-x:auto;max-width:1240px;margin:auto;padding:4px max(4vw,16px)}
+nav a{flex:none;color:#fff;padding:10px 12px;text-decoration:none;font-weight:600}
+ol.how{padding-left:24px;margin:0}ol.how li{margin:8px 0;max-width:75ch}
+article{background:var(--card);border-radius:18px;padding:18px 20px;margin:14px 0;display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:8px 24px}
+article.ok{opacity:.6}
+.meta{font-size:15px}
+.line{margin:6px 0}.line b{display:block;font-size:14px}
+.b{display:flex;flex-direction:column;gap:8px}
+button{font:600 16px Mukta,system-ui,sans-serif;min-height:44px;border:0;border-radius:12px;padding:8px 14px;background:var(--btn);color:var(--on);cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #2aa0ad;outline-offset:2px}
+label{display:flex;align-items:center;gap:8px;min-height:44px}input{width:20px;height:20px}
+.part{margin:34px 0 6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:14px}
+.grid>div{background:var(--card);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:8px;justify-content:space-between}
+.pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.band{background:var(--soft)}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 25%,transparent)}
+@media(max-width:640px){article{grid-template-columns:minmax(0,1fr)}.b{flex-direction:row;flex-wrap:wrap}table{font-size:14px}}
+</style></head><body>
+<header>
+<svg viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Sunrise over ancient Ayodhya beside the Sarayu river, with lamps floating on the water">
+<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb84d"/><stop offset="1" stop-color="#ff9a8b"/></linearGradient><linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fb3b0"/><stop offset="1" stop-color="#0f5c66"/></linearGradient></defs>
+<rect width="1200" height="400" fill="url(#s)"/><circle cx="600" cy="205" r="105" fill="#fff0b8"/>
+<path d="M0 250Q150 180 320 235T640 225T940 220T1200 240V300H0Z" fill="#f2808a"/>
+<g id="c"></g>
+<path d="M0 292Q300 272 600 290T1200 288V400H0Z" fill="url(#w)"/>
+<path d="M480 318h240M510 338h180M550 358h100" stroke="#fff0b8" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+<g id="l"></g></svg>
+<div class="in"><h1 id="t"></h1><p id="log"></p><p id="learn"></p></div></header>
+<nav aria-label="Sections"><div><a href="#how">How to use</a><a href="#look">Look</a><a href="#cast">Characters</a><a href="#shots">Script</a><a href="#upload">Upload text</a><a href="#sources">Sources</a></div></nav>
+<main>
+<section class="band" id="how"><div class="in"><h2>Make the episode in this order</h2><ol class="how">
+<li><b>Characters first.</b> Make one reference picture of each character and save it. Reuse the same picture in every shot so faces never change.</li>
+<li><b>Picture.</b> For each shot, copy the picture prompt into your image tool and attach the saved characters.</li>
+<li><b>Movement.</b> For your most important shots, put that picture into your video tool with the video prompt. One short clip is enough: the episode maker fills the rest of the shot from its last picture. If a tool takes only words, use the all-in-one video prompt, but faces will vary more between clips.</li>
+<li><b>Voices.</b> Record each shot's lines on a phone, or copy them into a voice tool. Keep one voice per character. Two recordings for one shot become 07a and 07b.</li>
+<li><b>Save.</b> Name every file by its shot number, like 07.png, 07.mp4 or 07.m4a, and put it in the matching folder inside media.</li>
+<li><b>Join.</b> Double-click "Make episode" in the project folder. It adds slow movement to pictures, places voices and keeps music low. Watch it fully before approving.</li></ol></div></section>
+<section id="look"><div class="in"><h2>Pick the cartoon look</h2><p>Every prompt you copy below uses the look you pick here. Use one look for the whole series.</p><div id="sty"></div></div></section>
+<section id="cast"><div class="in"><h2>Character reference sheets</h2><div class="grid" id="cg"></div></div></section>
+<section class="band" id="shots"><div class="in"><h2>The script, shot by shot</h2><p id="sum"></p><div id="sg"></div></div></section>
+<section id="upload"><div class="in"><h2>Upload and launch text</h2><div class="grid" id="ug"></div></div></section>
+<section class="band" id="sources"><div class="in"><h2>What is scripture and what we created</h2><table><thead><tr><th>In the episode</th><th>Type</th><th>Source</th></tr></thead><tbody id="src"></tbody></table><h3 style="margin-top:24px">Simplified for children</h3><ul id="simp"></ul></div></section>
+</main>
+<script>{
+const D=__DATA__;
+const $=i=>document.getElementById(i),e=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const texts=[];const btn=(label,t)=>{texts.push(t);return `<button data-i="${texts.length-1}">${e(label)}</button>`};
+let h='';for(let i=0;i<15;i++){const x=20+i*80,t=[70,105,85,130,95][i%5],y=300-t,f=['#ffe0a8','#f7c27a','#ffd08f'][i%3];
+h+=`<rect x="${x}" y="${y}" width="66" height="${t}" fill="${f}"/><rect x="${x+44}" y="${y}" width="22" height="${t}" fill="#d9855c" opacity=".45"/><path d="M${x-4} ${y}Q${x+33} ${y-46} ${x+70} ${y}Z" fill="#b8285c"/><path d="M${x+33} ${y-23}v-30l20 8-20 8" fill="#fff0b8" stroke="#8a1c45" stroke-width="2"/>`;
+for(let r=0;r<Math.floor(t/36);r++)h+=`<path d="M${x+12} ${y+30+r*34}v-12q8-10 16 0v12z" fill="#8a3b3b"/>`}
+$('c').innerHTML=h;
+$('l').innerHTML=[[130,335],[300,368],[420,325],[790,372],[900,330],[1080,360]].map(([x,y])=>`<circle cx="${x}" cy="${y-14}" r="22" fill="#ffe9a0" opacity=".35"/><path d="M${x-20} ${y}h40q-5 16-20 16t-20-16z" fill="#8a3b3b"/><path d="M${x} ${y-24}q12 16 0 24q-12-8 0-24z" fill="#ffe680"/>`).join('');
+$('t').textContent=D.ep.title;$('log').textContent=D.ep.logline;$('learn').textContent='What children learn: '+D.ep.learning;
+$('sum').textContent=`${D.length} long, ${D.shots.length} shots. Tick a shot when its video is finished; ticks are remembered in this browser.`;
+let look=D.style;try{const s=localStorage.getItem('balkatha-look');if(D.styles[s])look=s}catch{}
+$('sty').innerHTML=Object.entries(D.styles).map(([k,s])=>`<label style="display:block;padding:8px 0;font-size:1.1rem"><input type="radio" name="look" value="${k}" ${k===look?'checked':''}> ${e(s.name)}</label>`).join('');
+$('cg').innerHTML=D.cast.map(c=>`<div><h3>${e(c.name)}</h3>${btn('Copy picture prompt',c.prompt)}</div>`).join('');
+const key='balkatha-ep'+D.ep.number;let done={};try{done=JSON.parse(localStorage.getItem(key))||{}}catch{}
+let part='';$('sg').innerHTML=D.shots.map(s=>{const head=s.part!==part?`<h3 class="part">${e(part=s.part)}</h3>`:'';
+return head+`<article class="${done[s.n]?'ok':''}"><div><div class="meta"><b>Shot ${s.n}</b>, ${s.time}, ${s.sec} seconds. Save its files as <b>${String(s.n).padStart(2,'0')}</b></div><p><i>${e(s.action)}</i></p>${s.lines.map(([w,t])=>`<div class="line"><b>${e(w)}</b>${e(t)}</div>`).join('')}<p class="meta">Sound: ${e(s.sound)}</p></div><div class="b">${btn('Copy picture prompt',s.image)}${btn('Copy video prompt (uses your picture)',s.video)}${btn('Copy all-in-one video prompt',s.solo)}${btn('Copy voice lines',s.lines.map(l=>l.join(': ')).join('\n'))}<label><input type="checkbox" id="d${s.n}" data-n="${s.n}" ${done[s.n]?'checked':''}>Finished</label></div></article>`}).join('');
+const y=D.ep.youtube;
+$('ug').innerHTML=[['YouTube title','',y.title],['YouTube description','Set audience to: '+y.audience,y.description],['Thumbnail picture','',y.thumbnail],...D.ep.social].map(([a,n,t])=>`<div><div><h3>${e(a)}</h3>${n?`<p class="meta">${e(n)}</p>`:''}<p class="pre">${e(t)}</p></div>${btn('Copy text',t)}</div>`).join('');
+$('src').innerHTML=D.ep.sources.map(r=>`<tr>${r.map(c=>`<td>${e(c)}</td>`).join('')}</tr>`).join('');
+$('simp').innerHTML=D.ep.simplified.map(x=>`<li>${e(x)}</li>`).join('');
+document.addEventListener('click',async v=>{const b=v.target.closest('button[data-i]');if(!b)return;const old=b.dataset.l||(b.dataset.l=b.textContent);try{await navigator.clipboard.writeText(texts[b.dataset.i].replaceAll('[[STYLE]]',D.styles[look].prompt));b.textContent='Copied'}catch{b.textContent='Could not copy'}setTimeout(()=>b.textContent=old,1400)});
+document.addEventListener('change',v=>{if(v.target.name==='look'){look=v.target.value;try{localStorage.setItem('balkatha-look',look)}catch{}return}const n=v.target.dataset.n;if(!n)return;done[n]=v.target.checked;v.target.closest('article').classList.toggle('ok',done[n]);try{localStorage.setItem(key,JSON.stringify(done))}catch{}});
+}</script></body></html>

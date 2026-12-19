@@ -1,0 +1,41 @@
+{
+  "styles": {
+    "A": {
+      "name": "A: classic 2D TV cartoon",
+      "prompt": "Flat 2D television cartoon for preschoolers. Thick clean dark outlines, solid flat bright colours with one simple shadow tone, very big round heads, small bodies, large simple oval eyes, big clear expressions. Adults about four heads tall, children about two and a half heads tall. Only a few simple background shapes. No painterly texture, no watercolour, no realistic lighting, no background blur, no fine fabric detail. Divine figures stay graceful, calm and respectful, never comic. 16:9. No text, no letters, no logos."
+    },
+    "B": {
+      "name": "B: bright 3D toy cartoon",
+      "prompt": "Bright 3D preschool cartoon. Toy-like smooth characters, oversized round heads, huge glossy eyes, chubby short bodies, plastic-smooth surfaces, very saturated cheerful colours, big clear expressions. Adults about four heads tall, children about two and a half heads tall. Only a few simple background shapes. No painterly texture, no watercolour, no realistic lighting, no background blur, no fine fabric detail. Divine figures stay graceful, calm and respectful, never comic. 16:9. No text, no letters, no logos."
+    },
+    "C": {
+      "name": "C: paper cut-out puppets",
+      "prompt": "Paper cut-out puppet cartoon for preschoolers. Flat coloured paper shapes with no outlines, simple dot eyes, rounded geometric bodies, layered paper background. Adults about four heads tall, children about two and a half heads tall. Only a few simple background shapes. No painterly texture, no watercolour, no realistic lighting, no background blur, no fine fabric detail. Divine figures stay graceful, calm and respectful, never comic. 16:9. No text, no letters, no logos."
+    }
+  },
+  "default_style": "A",
+  "motion_rule": "Animate it like a hand-made TV cartoon: clear poses, a little squash and stretch, bouncy steps, blinking eyes, nodding heads, hair and cloth that follow through. The characters move, the camera stays almost still. Calm pace for small children: no fast cuts, no flashing, no shaking.",
+  "characters": {
+    "DADI": "Dadi, a warm Indian grandmother, round face, silver bun with one marigold, soft maroon cotton sari with a thin gold border, round spectacles, small red bindi",
+    "TARA": "Tara, a curious 7-year-old Indian girl, two short braids with yellow ribbons, teal kurta, cream leggings, bare feet",
+    "VEER": "Veer, a cheerful 4-year-old Indian boy, messy black curls, orange kurta, white pyjama, bare feet, holding a small cloth elephant",
+    "CHIKKU": "Chikku, a tiny round striped Indian palm squirrel with a fluffy tail and bright black eyes",
+    "DASHARATH": "King Dasharath, a kind Indian king of about fifty-five, salt-and-pepper beard, gentle tired eyes, simple gold crown, cream dhoti, deep red shawl, pearl necklace",
+    "KAUSALYA": "Queen Kausalya, a calm, graceful Indian queen in her thirties, all-black hair in a bun with jasmine, smooth young face, lotus-pink silk sari, modest gold jewellery",
+    "SUMITRA": "Queen Sumitra, a soft-smiling Indian queen in her late twenties, all-black hair in a long braid with jasmine, smooth young face, leaf-green silk sari, modest gold jewellery",
+    "KAIKEYI": "Queen Kaikeyi, a lively, bright-eyed young Indian queen, sunset-orange silk sari, jasmine in her hair, modest gold jewellery",
+    "VASISHTHA": "Guru Vasishtha, a serene elderly Indian sage, long white beard, white hair in a top knot, plain saffron robe, rudraksha beads, wooden staff",
+    "RISHYASHRINGA": "Sage Rishyashringa, a gentle young Indian sage, short dark beard, hair in a top knot, pale yellow robe, rudraksha beads",
+    "DIVINE_BEING": "a tall, kind, radiant Indian divine man, golden-brown glowing skin, long black hair, trimmed black beard, golden crown, flowing red and gold dhoti and shawl, soft halo of golden light, peaceful smile, not frightening",
+    "VISHNU": "Bhagwan Vishnu, serene and dignified, deep sky-blue skin, yellow silk garments, golden crown, four arms holding conch, discus, mace and lotus, soft halo, compassionate eyes",
+    "BABY_RAM": "Baby Ram, a peaceful newborn with soft blue-toned skin, lotus-petal eyes, tiny curl of dark hair, wrapped in yellow silk",
+    "BABY_BROTHERS": "three sleeping newborn Indian babies, Bharat in soft blue silk, Lakshman in white silk, Shatrughna in pale green silk"
+  },
+  "places": {
+    "COURTYARD": "the courtyard of a cosy modern Indian home at dusk, a tulsi plant, a swing, warm diya lamps",
+    "AYODHYA": "ancient Ayodhya beside the wide Sarayu river, tall honey-coloured houses with tiered sloping tiled roofs, carved wooden pillars, pointed stepped temple towers, no domes, flower-strewn streets, mango trees, small flags",
+    "PALACE": "a bright ancient Indian palace room with carved wooden pillars, silk curtains, open balcony over the Sarayu river",
+    "YAJNA": "a riverside yajna ground on the Sarayu, a neat brick fire altar, flower garlands, sages seated calmly",
+    "SKY": "a quiet heavenly sky of golden and lotus-pink clouds"
+  }
+}
