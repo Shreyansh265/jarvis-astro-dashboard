@@ -1,6 +1,0 @@
-tools/ffmpeg/
-episodes/*/media/
-episodes/*/build/
-episodes/*/output/
-__pycache__/
-tools/voice/
