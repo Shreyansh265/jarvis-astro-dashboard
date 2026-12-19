@@ -125,7 +125,7 @@ function _rowSummary(sector, dates, idx) {
   const first = states[0].s;
   if (states.every(x => x.s === first)) {
     const avg = Math.round(states.reduce((s, x) => s + Number(x.r.strength || 0), 0) / states.length);
-    return `Steady all week: ${CELL_WORD[first].toLowerCase()} (strength about ${avg}/100).`;
+    return `Steady all week: ${CELL_WORD[first].toLowerCase()} (alignment about ${avg}/100).`;
   }
   return "Shifts during the week — tap a day to see why.";
 }
@@ -218,7 +218,7 @@ function renderWeekTab() {
         <div class="week-row-summary">${escapeHtml(_rowSummary(r.sector, dates, idx))}</div>
       </div>`;
     }).join("")}
-    <div class="week-legend">▲ looks up · ▼ looks down · ◆ mixed · · no astrological signal · ✕ market closed · the number is strength out of 100</div>`;
+    <div class="week-legend">▲ looks up · ▼ looks down · ◆ balanced or mixed (the rulers cancel out) · ✕ market closed · the number is signal alignment out of 100, not a probability</div>`;
 
   gridEl.querySelectorAll("[data-cell-key]").forEach(btn => btn.addEventListener("click", () => {
     weekState.selected = { key: btn.dataset.cellKey, date: btn.dataset.cellDate };
