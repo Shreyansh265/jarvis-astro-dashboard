@@ -17,9 +17,9 @@ function renderPaperTrading() {
   const totalEquity = latest ? Number(latest.total_equity) : cash;
 
   document.getElementById("paper-cash").textContent =
-    cash != null ? `$${cash.toLocaleString(undefined, { maximumFractionDigits: 2 })}` : "—";
+    cash != null ? `$${cash.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : "—";
   document.getElementById("paper-equity").textContent =
-    totalEquity != null ? `$${totalEquity.toLocaleString(undefined, { maximumFractionDigits: 2 })}` : "—";
+    totalEquity != null ? `$${totalEquity.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : "—";
 
   let mtdPct = null;
   if (latest) {

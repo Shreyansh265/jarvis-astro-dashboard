@@ -25,7 +25,7 @@ function renderHorizonPicks() {
           <span class="horizon-rank">#${r.rank}</span>
         </div>
         <div class="sector-direction ${r.today_tone === "bullish" ? "bullish" : "bearish"}">${r.today_tone}
-          <span class="sample-quality-badge ${r.sample_quality}">${r.sample_quality} confidence</span>
+          <span class="sample-quality-badge ${r.sample_quality}">${r.sample_quality} sample size</span>
         </div>
         <div class="sector-reason">Backtested hit-rate ${r.hit_rate != null ? Math.round(r.hit_rate * 100) + "%" : "—"}
           over ${r.sample_size} independent period(s) · driven by ${r.planet}</div>
@@ -68,7 +68,7 @@ function _horizonSectionHtml(horizon, label, row) {
     <div class="detail-section">
       <h3>${label}</h3>
       <div class="sector-direction ${tone}">${escapeHtml(row.today_tone || "neutral")}
-        <span class="sample-quality-badge ${row.sample_quality}">${escapeHtml(row.sample_quality)} confidence</span>
+        <span class="sample-quality-badge ${row.sample_quality}">${escapeHtml(row.sample_quality)} sample size</span>
       </div>
       <div class="sector-reason">Backtested hit-rate ${row.hit_rate != null ? Math.round(row.hit_rate * 100) + "%" : "—"}
         over ${row.sample_size} independent period(s) · driven by ${escapeHtml(row.planet)} · as of ${row.period_start}</div>

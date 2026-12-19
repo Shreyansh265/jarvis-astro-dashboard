@@ -115,7 +115,7 @@ function sectorEvidence(sector) {
   const ev = sectorEvidenceAll();
   return ev ? (ev.sectors[sector] || null) : null;
 }
-function _pct(v) { return v === null || v === undefined ? "—" : (v * 100).toFixed(1) + "%"; }
+function _evPct(v) { return v === null || v === undefined ? "—" : (v * 100).toFixed(1) + "%"; }
 
 // Small badge for a sector: validated / unproven (with the measured number) / not yet tested.
 function sectorBadge(sector) {
@@ -125,7 +125,7 @@ function sectorBadge(sector) {
   const h = e.holdout && e.holdout.all;
   const tip = escapeHtml(e.reason || "");
   return h && h.scored
-    ? `<span class="val-badge fail" title="${tip}">unproven · ${_pct(h.accuracy)} right since 2020</span>`
+    ? `<span class="val-badge fail" title="${tip}">unproven · ${_evPct(h.accuracy)} right since 2020</span>`
     : `<span class="val-badge fail" title="${tip}">unproven</span>`;
 }
 function sectorIsValidated(sector) { const e = sectorEvidence(sector); return !!(e && e.validated); }
@@ -152,7 +152,7 @@ function renderSectorEvidence() {
         const chance = (h.bullish_share !== null && h.bullish_share !== undefined && b.always_up !== undefined)
           ? h.bullish_share * b.always_up + (1 - h.bullish_share) * b.always_down : null;
         return `<tr><td>${escapeHtml(sectorLabel(sec))}</td><td>${escapeHtml(e.ticker || "")}</td>
-          <td>${_pct(h.accuracy)}</td><td>${h.scored ?? "—"}</td><td>${_pct(chance)}</td><td>${_pct(b.always_up)}</td><td>${_pct(d.accuracy)}</td>
+          <td>${_evPct(h.accuracy)}</td><td>${h.scored ?? "—"}</td><td>${_evPct(chance)}</td><td>${_evPct(b.always_up)}</td><td>${_evPct(d.accuracy)}</td>
           <td>${sectorBadge(sec)}<div class="holding-meta">${escapeHtml(e.reason || "")}</div></td></tr>`;
       }).join("")}</tbody></table></div>
     <div class="holding-meta" style="margin-top:8px">* what a caller with no skill and the same up/down mix would have scored. ** simply saying "up" every week.
