@@ -42,7 +42,7 @@ function renderPoisedToRise() {
     el.innerHTML = `<p class="empty-note">No sector has a strong tailwind over the next few trading days — most are quiet. Graha won't invent one.</p>`;
     return;
   }
-  el.innerHTML = `<div class="poised-grid">${poised.map(({ sector, w }) => {
+  const card = ({ sector, w }) => {
     const ups = w.rows.filter(r => r.has_signal && r.direction === "bullish");
     const best = ups.reduce((a, b) => Number(b.strength) > Number(a.strength) ? b : a, ups[0]);
     const withKey = ups.find(r => r.analog_key) || best;
@@ -50,11 +50,18 @@ function renderPoisedToRise() {
     return `<div class="sector-card bullish poised-card">
       <div class="sector-card-top"><span class="sector-name">${escapeHtml(sectorLabel(sector))}</span>
         <span class="sector-direction bullish">▲ ${w.up} of ${w.days} days</span></div>
-      <div class="week-badge">Average strength ${Math.round(w.avgStrength)}/100 over the next ${w.days} trading days</div>
+      <div class="week-badge">Alignment ${Math.round(w.avgStrength)}/100 over the next ${w.days} trading days ${sectorBadge(sector)}</div>
       ${reasons ? `<div class="week-detail-sub" style="margin-top:10px">Why</div><ul class="reason-chips">${reasons}</ul>` : ""}
       ${_analogHtml(withKey.analog_key)}
     </div>`;
-  }).join("")}</div>`;
+  };
+  const proven = poised.filter(x => sectorIsValidated(x.sector));
+  const unproven = poised.filter(x => !sectorIsValidated(x.sector));
+  el.innerHTML = `
+    ${proven.length ? `<div class="poised-grid">${proven.map(card).join("")}</div>`
+      : `<p class="empty-note"><strong>No sector with a tailwind has passed Graha's reliability test</strong>, so none is recommended. ${escapeHtml(ZODIAC_NOTE)}</p>`}
+    ${unproven.length ? `<details class="study-pick"><summary>Also leaning up, but unproven (${unproven.length}) — research only</summary>
+      <div class="poised-grid">${unproven.map(card).join("")}</div></details>` : ""}`;
 }
 
 function renderTrackRecord() {

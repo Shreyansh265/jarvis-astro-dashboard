@@ -82,14 +82,82 @@ function assessEvidence(ev) {
 
 function evidenceStatus() { return assessEvidence(dataCache.analogCache && dataCache.analogCache[EVIDENCE_KEY]); }
 
+function sectorsLine() {
+  const ev = sectorEvidenceAll();
+  if (!ev) return "";
+  const names = Object.keys(ev.sectors).filter(s => ev.sectors[s].validated).map(sectorLabel);
+  const total = Object.keys(ev.sectors).length;
+  return names.length
+    ? ` Sectors that passed the test: ${names.join(", ")}.`
+    : ` Sector readings: 0 of ${total} sectors have passed the reliability test.`;
+}
+
 function validationBanner(compact = false) {
   const v = evidenceStatus();
-  if (v.validated) return `<div class="validation-banner ok"><strong>Passed the reliability test.</strong> ${escapeHtml(v.reason)} Past results don't guarantee future ones; this is not advice.</div>`;
-  return `<div class="validation-banner fail"><strong>Not reliable — don't trade on these calls.</strong> ${escapeHtml(v.reason)}${compact ? "" : " Graha will only present a pick as reliable if its own history shows it beating chance; until then every call here is an experiment that is scored in public."}</div>`;
+  if (v.validated) return `<div class="validation-banner ok"><strong>Passed the reliability test.</strong> ${escapeHtml(v.reason)}${escapeHtml(sectorsLine())} Past results don't guarantee future ones; this is not advice.</div>`;
+  return `<div class="validation-banner fail"><strong>Not reliable — don't trade on these calls.</strong> ${escapeHtml(v.reason)}${escapeHtml(sectorsLine())}${compact ? "" : " Graha will only present a pick as reliable if its own history shows it beating chance; until then every call here is an experiment that is scored in public."}</div>`;
 }
 
 function renderValidationStrips() {
   document.querySelectorAll("[data-validation-strip]").forEach(el => { el.innerHTML = validationBanner(el.dataset.validationStrip === "compact"); });
+}
+
+
+// ---- Per-sector reliability (engine/sector_evidence.py): each sector's frozen reading replayed against its fund ----
+const SECTOR_EVIDENCE_KEY = "sector_evidence_sig-2";
+const ZODIAC_NOTE = "Planets are read in the Vedic (sidereal, Lahiri) zodiac.";
+
+function sectorEvidenceAll() {
+  const ev = dataCache.analogCache && dataCache.analogCache[SECTOR_EVIDENCE_KEY];
+  return ev && ev.sectors ? ev : null;
+}
+function sectorEvidence(sector) {
+  const ev = sectorEvidenceAll();
+  return ev ? (ev.sectors[sector] || null) : null;
+}
+function _pct(v) { return v === null || v === undefined ? "—" : (v * 100).toFixed(1) + "%"; }
+
+// Small badge for a sector: validated / unproven (with the measured number) / not yet tested.
+function sectorBadge(sector) {
+  const e = sectorEvidence(sector);
+  if (!e) return `<span class="val-badge pending" title="The per-sector replay hasn't been run yet.">not yet tested</span>`;
+  if (e.validated) return `<span class="val-badge ok" title="${escapeHtml(e.reason)}">validated</span>`;
+  const h = e.holdout && e.holdout.all;
+  const tip = escapeHtml(e.reason || "");
+  return h && h.scored
+    ? `<span class="val-badge fail" title="${tip}">unproven · ${_pct(h.accuracy)} right since 2020</span>`
+    : `<span class="val-badge fail" title="${tip}">unproven</span>`;
+}
+function sectorIsValidated(sector) { const e = sectorEvidence(sector); return !!(e && e.validated); }
+
+function renderSectorEvidence() {
+  const el = document.getElementById("bt-sector-evidence");
+  if (!el) return;
+  const ev = sectorEvidenceAll();
+  if (!ev) {
+    el.innerHTML = `<p class="empty-note">The per-sector replay hasn't run yet, so no sector can be called reliable. It tests every sector's reading against its fund week by week since 2010.</p>`;
+    return;
+  }
+  const rows = Object.keys(ev.sectors).map(sec => ({ sec, e: ev.sectors[sec] }))
+    .sort((a, b) => (b.e.validated - a.e.validated) || ((b.e.holdout?.all?.accuracy || 0) - (a.e.holdout?.all?.accuracy || 0)));
+  const n = rows.filter(r => r.e.validated).length;
+  el.innerHTML = `
+    <div class="validation-banner ${n ? "ok" : "fail"}"><strong>${n} of ${rows.length} sectors passed the reliability test.</strong>
+      ${n ? "Only those are treated as dependable; the rest are readings for research." : "None of Graha's sector readings has beaten chance yet, so none is presented as dependable."}
+      ${escapeHtml(ZODIAC_NOTE)}</div>
+    <div class="table-scroll"><table class="data-table sector-ev-table">
+      <thead><tr><th>Sector</th><th>Fund</th><th>2020–now: right</th><th>Weeks</th><th>Chance*</th><th>Always-up**</th><th>2010–19: right</th><th>Verdict</th></tr></thead>
+      <tbody>${rows.map(({ sec, e }) => {
+        const h = (e.holdout && e.holdout.all) || {}, d = (e.discovery && e.discovery.all) || {}, b = (e.holdout && e.holdout.baseline) || {};
+        const chance = (h.bullish_share !== null && h.bullish_share !== undefined && b.always_up !== undefined)
+          ? h.bullish_share * b.always_up + (1 - h.bullish_share) * b.always_down : null;
+        return `<tr><td>${escapeHtml(sectorLabel(sec))}</td><td>${escapeHtml(e.ticker || "")}</td>
+          <td>${_pct(h.accuracy)}</td><td>${h.scored ?? "—"}</td><td>${_pct(chance)}</td><td>${_pct(b.always_up)}</td><td>${_pct(d.accuracy)}</td>
+          <td>${sectorBadge(sec)}<div class="holding-meta">${escapeHtml(e.reason || "")}</div></td></tr>`;
+      }).join("")}</tbody></table></div>
+    <div class="holding-meta" style="margin-top:8px">* what a caller with no skill and the same up/down mix would have scored. ** simply saying "up" every week.
+      A sector counts as validated only if its 2020–now results beat chance and always-up at a strict bar that allows for testing ${rows.length} sectors at once, and 2010–2019 agrees.
+      The rules were fixed before this test and are not tuned to it. Computed ${escapeHtml((ev.computed_at || "").slice(0, 10))} over ${ev.weeks} weeks.</div>`;
 }
 
 function whyButton(ticker, sector, label = "why ▸") {
@@ -313,6 +381,7 @@ async function renderPick(containerId, opts = {}) {
 
 function renderPickViews() {
   renderValidationStrips();
+  renderSectorEvidence();
   renderPick("pick-hero", { noBanner: true });
   renderPick("pick-hero-signals");
   renderRadar();

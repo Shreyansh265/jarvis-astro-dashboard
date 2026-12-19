@@ -311,6 +311,7 @@ function renderPickOfWeekReport() {
 function renderBacktestTab() {
   renderFreshness();
   renderPickOfWeekReport();
+  renderSectorEvidence();
   renderWeeklyPicksReport();
   renderSuggestionHistory();
 }

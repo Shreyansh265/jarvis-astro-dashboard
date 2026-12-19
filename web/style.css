@@ -688,3 +688,12 @@ tr.row-pick td { background: var(--accent-dim); }
 .study-pick { margin-top: 4px; }
 .study-pick > summary { cursor: pointer; color: var(--link); font-weight: 600; font-size: 13px; padding: 6px 2px; }
 .study-pick[open] > summary { margin-bottom: 8px; }
+
+/* sector reliability */
+.val-badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 999px; border: 1px solid; vertical-align: middle; white-space: nowrap; }
+.val-badge.ok { color: var(--bullish); border-color: rgba(var(--bull-rgb), 0.6); background: rgba(var(--bull-rgb), 0.1); }
+.val-badge.fail { color: var(--bearish); border-color: rgba(var(--bear-rgb), 0.5); background: rgba(var(--bear-rgb), 0.08); }
+.val-badge.pending { color: var(--ink); border-color: var(--line, #8886); opacity: 0.8; }
+.sector-ev-table td, .sector-ev-table th { padding: 6px 8px; text-align: left; vertical-align: top; font-size: 13px; }
+.sector-ev-table .holding-meta { max-width: 340px; white-space: normal; }
+.table-scroll { overflow-x: auto; max-width: 100%; }

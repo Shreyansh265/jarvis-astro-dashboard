@@ -167,6 +167,7 @@ function renderWeekTab() {
   }
   document.getElementById("week-events").innerHTML = events.length
     ? `<div class="week-events-title">What changes in the sky this week</div>
+       <div class="holding-meta">${escapeHtml(ZODIAC_NOTE)}</div>
        <ul class="week-events-list">${events.map(e => `<li>${escapeHtml(e)}</li>`).join("")}</ul>`
     : `<div class="empty-note">No major sky changes this week — the signals below mostly hold steady.</div>`;
 
@@ -195,7 +196,7 @@ function renderWeekTab() {
       const sub = r.ticker
         ? `<div class="week-badge">${(dataCache.stockForecast || []).some(x => x.ticker === r.ticker && x.chart_basis === "company")
             ? `Company chart + ${escapeHtml(sectorLabel(r.sector))} sky` : `Sector only — ${escapeHtml(sectorLabel(r.sector))}'s signal`} ${whyButton(r.ticker, r.sector)}</div>`
-        : `<div class="week-badge week-badge-sector">Whole sector</div>`;
+        : `<div class="week-badge week-badge-sector">Whole sector ${sectorBadge(r.sector)}</div>`;
       return `
       <div class="week-row-wrap">
         <div class="week-row">
@@ -230,10 +231,10 @@ function renderWeekTab() {
 }
 
 function _statusSentence(row, st) {
-  if (st === "nosignal") return "Graha's sky shows no clear influence on this sector for this day.";
-  if (st === "bullish") return `The sky leans UP for this sector (strength ${Math.round(row.strength)}/100).`;
-  if (st === "bearish") return `The sky leans DOWN for this sector (strength ${Math.round(row.strength)}/100).`;
-  if (st === "mixed") return `Mixed signals — pulls in both directions roughly cancel out (strength ${Math.round(row.strength)}/100).`;
+  if (st === "nosignal") return "The sector's ruling planets roughly cancel out today: balanced, no lean either way.";
+  if (st === "bullish") return `The sky leans UP for this sector (alignment ${Math.round(row.strength)}/100).`;
+  if (st === "bearish") return `The sky leans DOWN for this sector (alignment ${Math.round(row.strength)}/100).`;
+  if (st === "mixed") return `Mixed signals — pulls in both directions roughly cancel out (alignment ${Math.round(row.strength)}/100).`;
   return CELL_WORD[st];
 }
 
