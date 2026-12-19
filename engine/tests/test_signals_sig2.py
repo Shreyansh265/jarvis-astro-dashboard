@@ -108,3 +108,10 @@ def test_single_planet_tone_helper_for_backtests():
 def test_every_planet_rule_targets_a_real_sector():
     for planet, rule in PLANET_SECTOR_RULES.items():
         assert all(s in SECTOR_TICKERS for s in rule["sectors"]), planet
+
+
+def test_headline_reason_leads_with_the_most_influential_ruler():
+    # Healthcare rulers are Jupiter and Ketu; Jupiter exalted dominates, Ketu is neutral
+    out = sg.score_sectors(sky(Jupiter="Cancer"), [])["Healthcare"]
+    assert out["contributing_planets"][0] == "Jupiter"
+    assert out["reasons"][0].startswith("Jupiter is exalted")

@@ -91,6 +91,9 @@ def score_sectors(pos: dict, aspects: list, rule_weights: dict = None) -> dict:
         rulers = [p for p in rulers if p in states]
         if not rulers:
             continue
+        # Most influential ruler first (stable for ties), so the headline reason and the
+        # long-term note always lead with the planet doing the most work. Score is unaffected.
+        rulers.sort(key=lambda p: -abs(states[p]["score"]) * PLANET_SECTOR_RULES[p]["weight"])
         num = den = 0.0
         reasons, choppy = [], False
         for planet in rulers:
